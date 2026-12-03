@@ -31,7 +31,7 @@ has a console mode that renders the fractal on the CPU thread pool and writes a
 PNG — no window, no keyboard, no desktop session, so it works over ssh and in CI:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scriptsuild_windows.ps1
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 build\windows\MandelbrotFractal.exe --screenshot mandelbrot.png
 ```
 
