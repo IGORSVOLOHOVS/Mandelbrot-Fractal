@@ -23,6 +23,11 @@ if(MSVC)
     # упирается в лимит в 65536 секций (C1128). Ключ не стоит ничего и снимает
     # вопрос заранее.
     add_compile_options(/utf-8 /bigobj)
+    # <windows.h>, который SFML тянет в заголовках, по умолчанию объявляет
+    # макросы min/max — и они ломают std::min/std::max в SFML/Graphics/Rect.inl
+    # и в коде тестов. NOMINMAX их отключает, WIN32_LEAN_AND_MEAN заодно
+    # убирает остальной мусор из windows.h.
+    add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
 endif()
 
 # Ищем необходимые библиотеки
@@ -33,14 +38,19 @@ include(FetchContent)
 FetchContent_Declare(
   CPM
   GIT_REPOSITORY https://github.com/cpm-cmake/CPM.cmake
-  GIT_TAG origin/master
+  # Закреплённый релиз, а не origin/master: иначе каждая конфигурация
+  # собирается против того, что в CPM.cmake влили сегодня утром.
+  GIT_TAG v0.43.2
 )
 FetchContent_MakeAvailable(CPM)
 
 CPMAddPackage(
     NAME stdexec
     GITHUB_REPOSITORY NVIDIA/stdexec
-    GIT_TAG main # This will always pull the latest code from the `main` branch. You may also use a specific release version or tag
+    # Закреплённый коммит main от 2026-08-10 — тот, с которым последний раз
+    # зелёным прошёл CI и собирается MSVC. `GIT_TAG main` тянул каждый раз
+    # новый stdexec, и сборка ломалась без единой правки в этом репозитории.
+    GIT_TAG 1d3851bdb27f5f473f832dae8ba212507b69c1bd
     OPTIONS
         "STDEXEC_BUILD_EXAMPLES OFF"
         "STDEXEC_BUILD_TESTS OFF"

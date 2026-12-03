@@ -10,6 +10,7 @@
 
 #include "mandelbrot.hpp"
 #include "mandelbrot_renderer.hpp"
+#include "screenshot.hpp"
 #include "sfml_events_handler.hpp"
 #include "sfml_renderer.hpp"
 
@@ -81,8 +82,33 @@ public:
     }
 };
 
-int main() {
+// Без окна: N кадров через тот же рендерер, последний сохраняется в PNG.
+int RunScreenshot(const ScreenshotOptions &options) {
+    const RenderSettings settings{.width = 800, .height = 600, .max_iterations = 100, .escape_radius = 2.0};
+    MandelbrotRenderer renderer{THREAD_POOL_SIZE};
+
+    sf::Image image;
+    for (std::uint32_t frame = 1; frame <= options.frames; ++frame) {
+        FrameClock clock;
+        image = RenderFrameToImage(renderer, settings, frame);
+        std::println("frame {}/{}: {}x{} rendered in {} ms", frame, options.frames, image.getSize().x,
+                     image.getSize().y,
+                     std::chrono::duration_cast<std::chrono::milliseconds>(clock.GetFrameTime()).count());
+    }
+
+    if (!image.saveToFile(options.output_path)) {
+        std::println("Error: could not write {}", options.output_path);
+        return 1;
+    }
+    std::println("saved {}", options.output_path);
+    return 0;
+}
+
+int main(int argc, char **argv) {
     try {
+        if (auto options = ParseScreenshotOptions(argc, argv)) {
+            return RunScreenshot(*options);
+        }
         MandelbrotApp app;
         app.Run();
     } catch (const std::exception &e) {

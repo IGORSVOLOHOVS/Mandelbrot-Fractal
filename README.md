@@ -8,6 +8,7 @@ This project is a Mandelbrot fractal renderer that uses C++23 coroutines and exe
 
 ![Mandelbrot Fractal](docs/image2.png)
 
+- [Try it without keys / hardware](#try-it-without-keys--hardware)
 - [Environment Variable Setup](#environment-variable-setup)
 - [Getting Started](#getting-started)
 - [Building the Project and Running Tests](#building-the-project-and-running-tests)
@@ -22,6 +23,25 @@ This project is a Mandelbrot fractal renderer that uses C++23 coroutines and exe
   - [Пресеты CMake](#пресеты-cmake)
 - [Additionally](#additionally)
 
+
+## Try it without keys / hardware
+
+The project needs no keys, accounts or GPU. Besides the interactive window it
+has a console mode that renders the fractal on the CPU thread pool and writes a
+PNG — no window, no keyboard, no desktop session, so it works over ssh and in CI:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scriptsuild_windows.ps1
+build\windows\MandelbrotFractal.exe --screenshot mandelbrot.png
+```
+
+On Linux (dev container or after the CI steps) the same is
+`./build/MandelbrotFractal --screenshot mandelbrot.png`.
+
+`--screenshot out.png` saves an 800x600 coloured Mandelbrot set (the same view
+the window opens with). `--frames N` renders N frames, each zoomed 1.5x further
+into the "seahorse valley", prints the time of every frame and saves the last
+one. Without `--screenshot` the program opens the window exactly as before.
 
 Repository template for the practical assignment of the 9th sprint "C++ Middle Developer".
 
